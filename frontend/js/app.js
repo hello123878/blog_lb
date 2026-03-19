@@ -1,5 +1,14 @@
 const { createApp } = Vue;
 
+const createEmptyArticle = () => ({
+    id: null,
+    title: '',
+    summary: '',
+    content: '',
+    category_id: '',
+    status: 'published'
+});
+
 const app = createApp({
     data() {
         return {
@@ -19,31 +28,35 @@ const app = createApp({
                 password: '',
                 nickname: ''
             },
-            newArticle: {
-                title: '',
-                summary: '',
-                content: '',
-                category_id: ''
-            },
+            newArticle: createEmptyArticle(),
             myArticles: [],
             adminTab: 'articles'
+        };
+    },
+
+    computed: {
+        canManageArticles() {
+            return this.user && (this.user.role === 'author' || this.user.role === 'admin');
         }
     },
 
     async mounted() {
-        // 检查用户登录状态
         if (this.token) {
             await this.checkAuth();
         }
 
-        // 加载初始数据
         await this.loadArticles();
         await this.loadCategories();
     },
 
     methods: {
-        // 页面导航
         showPage(page, param = null) {
+            if (page === 'admin' && !this.canManageArticles) {
+                this.currentPage = 'home';
+                alert('当前账号没有文章管理权限');
+                return;
+            }
+
             this.currentPage = page;
 
             if (page === 'home') {
@@ -57,7 +70,6 @@ const app = createApp({
             }
         },
 
-        // 格式化日期
         formatDate(dateString) {
             const date = new Date(dateString);
             return date.toLocaleDateString('zh-CN', {
@@ -67,7 +79,6 @@ const app = createApp({
             });
         },
 
-        // API基础请求
         async apiRequest(url, options = {}) {
             const headers = {
                 'Content-Type': 'application/json',
@@ -75,7 +86,7 @@ const app = createApp({
             };
 
             if (this.token) {
-                headers['Authorization'] = `Bearer ${this.token}`;
+                headers.Authorization = `Bearer ${this.token}`;
             }
 
             try {
@@ -97,7 +108,6 @@ const app = createApp({
             }
         },
 
-        // 加载文章列表
         async loadArticles() {
             try {
                 const response = await this.apiRequest('/api/articles');
@@ -108,7 +118,6 @@ const app = createApp({
             }
         },
 
-        // 加载分类
         async loadCategories() {
             try {
                 const response = await this.apiRequest('/api/categories');
@@ -123,7 +132,6 @@ const app = createApp({
             }
         },
 
-        // 查看文章详情
         async viewArticle(articleId) {
             try {
                 const response = await this.apiRequest(`/api/articles/${articleId}`);
@@ -136,10 +144,9 @@ const app = createApp({
             }
         },
 
-        // 加载分类文章
         async loadCategoryArticles(slug) {
             try {
-                const category = this.categories.find(c => c.slug === slug);
+                const category = this.categories.find((item) => item.slug === slug);
                 if (category) {
                     const response = await this.apiRequest(`/api/articles?category=${category.id}`);
                     this.articles = response.data;
@@ -150,18 +157,16 @@ const app = createApp({
             }
         },
 
-        // 用户认证
         async checkAuth() {
             try {
                 const response = await this.apiRequest('/api/auth/me');
                 this.user = response.data;
             } catch (error) {
                 console.error('认证检查失败:', error);
-                this.logout();
+                this.logout(false);
             }
         },
 
-        // 用户登录
         async login() {
             try {
                 const response = await this.apiRequest('/api/auth/login', {
@@ -173,20 +178,19 @@ const app = createApp({
                 this.user = response.data;
                 localStorage.setItem('token', this.token);
 
-                // 关闭模态框
                 const modal = bootstrap.Modal.getInstance(document.getElementById('loginModal'));
-                modal.hide();
+                if (modal) {
+                    modal.hide();
+                }
 
-                // 清空表单
                 this.loginForm = { email: '', password: '' };
 
                 alert('登录成功！');
             } catch (error) {
-                alert('登录失败: ' + error.message);
+                alert(`登录失败: ${error.message}`);
             }
         },
 
-        // 用户注册
         async register() {
             try {
                 const response = await this.apiRequest('/api/auth/register', {
@@ -195,31 +199,41 @@ const app = createApp({
                 });
 
                 this.token = response.data.token;
-                this.user = response.data;
+                this.user = {
+                    userId: response.data.userId,
+                    username: response.data.username,
+                    email: response.data.email,
+                    nickname: response.data.nickname,
+                    role: response.data.role || 'author'
+                };
                 localStorage.setItem('token', this.token);
 
-                // 关闭模态框
                 const modal = bootstrap.Modal.getInstance(document.getElementById('registerModal'));
-                modal.hide();
+                if (modal) {
+                    modal.hide();
+                }
 
-                // 清空表单
                 this.registerForm = { username: '', email: '', password: '', nickname: '' };
 
                 alert('注册成功！');
             } catch (error) {
-                alert('注册失败: ' + error.message);
+                alert(`注册失败: ${error.message}`);
             }
         },
 
-        // 退出登录
-        logout() {
+        logout(showMessage = true) {
             this.user = null;
             this.token = null;
+            this.currentPage = 'home';
+            this.myArticles = [];
+            this.currentArticle = null;
             localStorage.removeItem('token');
-            alert('已退出登录');
+
+            if (showMessage) {
+                alert('已退出登录');
+            }
         },
 
-        // 加载我的文章
         async loadMyArticles() {
             try {
                 const response = await this.apiRequest('/api/articles/my');
@@ -230,30 +244,49 @@ const app = createApp({
             }
         },
 
-        // 发布文章
+        resetArticleForm() {
+            this.newArticle = createEmptyArticle();
+        },
+
         async publishArticle() {
             try {
-                const response = await this.apiRequest('/api/articles', {
-                    method: 'POST',
-                    body: JSON.stringify(this.newArticle)
+                const isEditing = Boolean(this.newArticle.id);
+                const articleId = this.newArticle.id;
+                const payload = {
+                    title: this.newArticle.title,
+                    summary: this.newArticle.summary,
+                    content: this.newArticle.content,
+                    category_id: this.newArticle.category_id || null,
+                    status: this.newArticle.status || 'published'
+                };
+
+                await this.apiRequest(isEditing ? `/api/articles/${articleId}` : '/api/articles', {
+                    method: isEditing ? 'PUT' : 'POST',
+                    body: JSON.stringify(payload)
                 });
 
-                alert('文章发布成功！');
-                this.newArticle = { title: '', summary: '', content: '', category_id: '' };
-                this.loadMyArticles();
+                alert(isEditing ? '文章更新成功！' : '文章发布成功！');
+                this.resetArticleForm();
+                await this.loadMyArticles();
+                await this.loadArticles();
                 this.adminTab = 'articles';
             } catch (error) {
-                alert('发布失败: ' + error.message);
+                alert(`${this.newArticle.id ? '更新失败' : '发布失败'}: ${error.message}`);
             }
         },
 
-        // 编辑文章
         editArticle(article) {
-            this.newArticle = { ...article };
+            this.newArticle = {
+                id: article.id,
+                title: article.title,
+                summary: article.summary || '',
+                content: article.content,
+                category_id: article.category_id || '',
+                status: article.status || 'published'
+            };
             this.adminTab = 'new';
         },
 
-        // 删除文章
         async deleteArticle(articleId) {
             if (confirm('确定要删除这篇文章吗？')) {
                 try {
@@ -261,19 +294,18 @@ const app = createApp({
                         method: 'DELETE'
                     });
                     alert('文章删除成功！');
-                    this.loadMyArticles();
+                    await this.loadMyArticles();
+                    await this.loadArticles();
                 } catch (error) {
-                    alert('删除失败: ' + error.message);
+                    alert(`删除失败: ${error.message}`);
                 }
             }
         }
     }
 });
 
-// 全局错误处理
-window.addEventListener('unhandledrejection', event => {
+window.addEventListener('unhandledrejection', (event) => {
     console.error('Unhandled promise rejection:', event.reason);
 });
 
-// 启动应用
 app.mount('#app');

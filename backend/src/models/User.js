@@ -2,13 +2,13 @@ const { db } = require('../config/database');
 
 class User {
     static async create(userData) {
-        const { username, email, password, nickname } = userData;
+        const { username, email, password, nickname, role = 'reader' } = userData;
         return new Promise((resolve, reject) => {
             const stmt = db.prepare(`
-                INSERT INTO users (username, email, password, nickname)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO users (username, email, password, nickname, role)
+                VALUES (?, ?, ?, ?, ?)
             `);
-            stmt.run([username, email, password, nickname], function(err) {
+            stmt.run([username, email, password, nickname, role], function(err) {
                 if (err) {
                     reject(err);
                 } else {

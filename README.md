@@ -100,10 +100,12 @@ python3 -m http.server 8080
 ### 认证接口
 - `POST /api/auth/register` - 用户注册
 - `POST /api/auth/login` - 用户登录
+- `GET /api/auth/me` - 获取当前用户信息
 
 ### 文章接口
 - `GET /api/articles` - 获取文章列表
 - `GET /api/articles/:id` - 获取文章详情
+- `GET /api/articles/my` - 获取当前用户的文章（需要认证）
 - `POST /api/articles` - 创建文章（需要认证）
 - `PUT /api/articles/:id` - 更新文章（需要认证）
 - `DELETE /api/articles/:id` - 删除文章（需要认证）

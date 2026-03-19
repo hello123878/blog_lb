@@ -5,13 +5,17 @@ const { authenticateToken, requireAuthorOrAdmin } = require('../middleware/auth'
 
 const router = express.Router();
 
+const canManageArticle = (article, user) => {
+    return user.role === 'admin' || article.author_id === user.id;
+};
+
 // 文章验证规则
 const articleSchema = Joi.object({
     title: Joi.string().min(5).max(255).required(),
     content: Joi.string().min(10).required(),
-    summary: Joi.string().max(500).optional(),
-    cover_image: Joi.string().uri().optional(),
-    category_id: Joi.number().integer().positive().optional(),
+    summary: Joi.string().max(500).optional().allow(''),
+    cover_image: Joi.string().uri().optional().allow(null, ''),
+    category_id: Joi.number().integer().positive().optional().allow(null),
     status: Joi.string().valid('draft', 'published', 'archived').default('draft'),
     is_featured: Joi.boolean().default(false)
 });
@@ -53,6 +57,24 @@ router.get('/', async (req, res) => {
     }
 });
 
+// 获取当前用户的文章（需要认证）
+router.get('/my', authenticateToken, requireAuthorOrAdmin, async (req, res) => {
+    try {
+        const articles = await Article.findByAuthor(req.user.id);
+
+        res.json({
+            success: true,
+            data: articles
+        });
+    } catch (error) {
+        console.error('获取我的文章错误:', error);
+        res.status(500).json({
+            success: false,
+            message: '服务器内部错误'
+        });
+    }
+});
+
 // 获取文章详情（公开）
 router.get('/:id', async (req, res) => {
     try {
@@ -66,7 +88,6 @@ router.get('/:id', async (req, res) => {
             });
         }
 
-        // 增加阅读量
         await Article.updateViews(articleId);
 
         res.json({
@@ -85,7 +106,12 @@ router.get('/:id', async (req, res) => {
 // 创建文章（需要认证）
 router.post('/', authenticateToken, requireAuthorOrAdmin, async (req, res) => {
     try {
-        const { error, value } = articleSchema.validate(req.body);
+        const payload = {
+            ...req.body,
+            category_id: req.body.category_id || null,
+            cover_image: req.body.cover_image || null
+        };
+        const { error, value } = articleSchema.validate(payload);
         if (error) {
             return res.status(400).json({
                 success: false,
@@ -116,7 +142,12 @@ router.post('/', authenticateToken, requireAuthorOrAdmin, async (req, res) => {
 router.put('/:id', authenticateToken, requireAuthorOrAdmin, async (req, res) => {
     try {
         const articleId = parseInt(req.params.id);
-        const { error, value } = articleSchema.validate(req.body);
+        const payload = {
+            ...req.body,
+            category_id: req.body.category_id || null,
+            cover_image: req.body.cover_image || null
+        };
+        const { error, value } = articleSchema.validate(payload);
 
         if (error) {
             return res.status(400).json({
@@ -125,11 +156,26 @@ router.put('/:id', authenticateToken, requireAuthorOrAdmin, async (req, res) => 
             });
         }
 
-        const updated = await Article.update(articleId, value);
-        if (updated === 0) {
+        const article = await Article.findById(articleId);
+        if (!article) {
             return res.status(404).json({
                 success: false,
                 message: '文章不存在'
+            });
+        }
+
+        if (!canManageArticle(article, req.user)) {
+            return res.status(403).json({
+                success: false,
+                message: '无权修改这篇文章'
+            });
+        }
+
+        const updated = await Article.update(articleId, value);
+        if (updated === 0) {
+            return res.status(500).json({
+                success: false,
+                message: '文章更新失败'
             });
         }
 
@@ -151,11 +197,26 @@ router.delete('/:id', authenticateToken, requireAuthorOrAdmin, async (req, res) 
     try {
         const articleId = parseInt(req.params.id);
 
-        const deleted = await Article.delete(articleId);
-        if (deleted === 0) {
+        const article = await Article.findById(articleId);
+        if (!article) {
             return res.status(404).json({
                 success: false,
                 message: '文章不存在'
+            });
+        }
+
+        if (!canManageArticle(article, req.user)) {
+            return res.status(403).json({
+                success: false,
+                message: '无权删除这篇文章'
+            });
+        }
+
+        const deleted = await Article.delete(articleId);
+        if (deleted === 0) {
+            return res.status(500).json({
+                success: false,
+                message: '文章删除失败'
             });
         }
 

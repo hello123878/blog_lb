@@ -92,7 +92,7 @@ INSERT INTO tags (name, slug) VALUES
 ('Python', 'python'),
 ('机器学习', 'machine-learning');
 
--- 创建管理员用户（默认密码：admin123）
+-- 创建管理员用户（默认密码：password）
 INSERT INTO users (username, email, password, nickname, role) VALUES
 ('admin', 'admin@techblog.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '管理员', 'admin');
 

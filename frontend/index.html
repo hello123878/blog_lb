@@ -9,252 +9,244 @@
     <link href="css/style.css" rel="stylesheet">
 </head>
 <body>
-    <!-- 导航栏 -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="#" @click="showPage('home')">
-                <i class="fas fa-microchip"></i> 科技博客
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" @click="showPage('home')">首页</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" @click="showPage('category', 'ai')">人工智能</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" @click="showPage('category', 'frontend')">前端开发</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" @click="showPage('category', 'backend')">后端开发</a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav" v-if="!user">
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">登录</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">注册</a>
-                    </li>
-                </ul>
-                <ul class="navbar-nav" v-else>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            {{ user.nickname }}
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#" @click="showPage('admin')">管理后台</a></li>
-                            <li><a class="dropdown-item" href="#" @click="logout()">退出登录</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-
-    <!-- 主要内容区域 -->
-    <div class="container mt-4">
-        <!-- 首页 -->
-        <div v-if="currentPage === 'home'" class="row">
-            <div class="col-lg-8">
-                <h2>最新文章</h2>
-                <div class="article-list">
-                    <div v-for="article in articles" :key="article.id" class="card mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">
-                                <a href="#" @click="viewArticle(article.id)" class="text-decoration-none">{{ article.title }}</a>
-                            </h5>
-                            <p class="card-text text-muted">{{ article.summary }}</p>
-                            <div class="d-flex justify-content-between align-items-center">
-                                <small class="text-muted">
-                                    <i class="fas fa-user"></i> {{ article.nickname }}
-                                    <i class="fas fa-calendar ms-2"></i> {{ formatDate(article.created_at) }}
-                                    <i class="fas fa-eye ms-2"></i> {{ article.view_count }}
-                                </small>
-                                <span class="badge bg-primary">{{ article.category_name }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>热门分类</h5>
-                    </div>
-                    <div class="card-body">
-                        <div v-for="category in categories" :key="category.id" class="mb-2">
-                            <a href="#" @click="showPage('category', category.slug)" class="btn btn-outline-primary btn-sm w-100">
-                                {{ category.name }}
+    <div id="app">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
+                <a class="navbar-brand" href="#" @click.prevent="showPage('home')">
+                    <i class="fas fa-microchip"></i> 科技博客
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click.prevent="showPage('home')">首页</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click.prevent="showPage('category', 'ai')">人工智能</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click.prevent="showPage('category', 'frontend')">前端开发</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" @click.prevent="showPage('category', 'backend')">后端开发</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav" v-if="!user">
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#loginModal" @click.prevent>登录</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#registerModal" @click.prevent>注册</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav" v-else>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                {{ user.nickname }}
                             </a>
-                        </div>
-                    </div>
+                            <ul class="dropdown-menu">
+                                <li v-if="canManageArticles">
+                                    <a class="dropdown-item" href="#" @click.prevent="showPage('admin')">管理后台</a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="#" @click.prevent="logout()">退出登录</a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </div>
+        </nav>
 
-        <!-- 文章详情页 -->
-        <div v-if="currentPage === 'article'" class="row">
-            <div class="col-lg-8">
-                <div class="card">
-                    <div class="card-body">
-                        <h1>{{ currentArticle.title }}</h1>
-                        <div class="text-muted mb-3">
-                            <small>
-                                <i class="fas fa-user"></i> {{ currentArticle.nickname }}
-                                <i class="fas fa-calendar ms-2"></i> {{ formatDate(currentArticle.created_at) }}
-                                <i class="fas fa-eye ms-2"></i> {{ currentArticle.view_count }}
-                            </small>
-                        </div>
-                        <div v-if="currentArticle.cover_image" class="mb-3">
-                            <img :src="currentArticle.cover_image" class="img-fluid" :alt="currentArticle.title">
-                        </div>
-                        <div class="article-content" v-html="currentArticle.content"></div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-4">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>相关文章</h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="text-muted">相关文章功能开发中...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 管理后台 -->
-        <div v-if="currentPage === 'admin'" class="row">
-            <div class="col-12">
-                <h2>管理后台</h2>
-                <div class="card">
-                    <div class="card-header">
-                        <ul class="nav nav-tabs card-header-tabs">
-                            <li class="nav-item">
-                                <a class="nav-link active" href="#" @click="adminTab = 'articles'">文章管理</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="#" @click="adminTab = 'new'">发布文章</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="card-body">
-                        <!-- 文章列表管理 -->
-                        <div v-if="adminTab === 'articles'">
-                            <div v-for="article in myArticles" :key="article.id" class="d-flex justify-content-between align-items-center p-3 border-bottom">
-                                <div>
-                                    <h6>{{ article.title }}</h6>
-                                    <small class="text-muted">{{ formatDate(article.created_at) }}</small>
-                                </div>
-                                <div>
-                                    <button class="btn btn-sm btn-primary" @click="editArticle(article)">编辑</button>
-                                    <button class="btn btn-sm btn-danger" @click="deleteArticle(article.id)">删除</button>
+        <div class="container mt-4">
+            <div v-if="currentPage === 'home'" class="row">
+                <div class="col-lg-8">
+                    <h2>最新文章</h2>
+                    <div class="article-list">
+                        <div v-for="article in articles" :key="article.id" class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <a href="#" @click.prevent="viewArticle(article.id)" class="text-decoration-none">{{ article.title }}</a>
+                                </h5>
+                                <p class="card-text text-muted">{{ article.summary }}</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i> {{ article.nickname }}
+                                        <i class="fas fa-calendar ms-2"></i> {{ formatDate(article.created_at) }}
+                                        <i class="fas fa-eye ms-2"></i> {{ article.view_count }}
+                                    </small>
+                                    <span class="badge bg-primary">{{ article.category_name }}</span>
                                 </div>
                             </div>
                         </div>
-
-                        <!-- 发布新文章 -->
-                        <div v-if="adminTab === 'new'">
-                            <form @submit.prevent="publishArticle">
-                                <div class="mb-3">
-                                    <label class="form-label">标题</label>
-                                    <input type="text" class="form-control" v-model="newArticle.title" required>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">摘要</label>
-                                    <textarea class="form-control" v-model="newArticle.summary" rows="3"></textarea>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">内容</label>
-                                    <textarea class="form-control" v-model="newArticle.content" rows="10" required></textarea>
-                                </div>
-                                <div class="mb-3">
-                                    <label class="form-label">分类</label>
-                                    <select class="form-select" v-model="newArticle.category_id">
-                                        <option value="">选择分类</option>
-                                        <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-                                    </select>
-                                </div>
-                                <button type="submit" class="btn btn-primary">发布文章</button>
-                            </form>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>热门分类</h5>
                         </div>
+                        <div class="card-body">
+                            <div v-for="category in categories" :key="category.id" class="mb-2">
+                                <a href="#" @click.prevent="showPage('category', category.slug)" class="btn btn-outline-primary btn-sm w-100">
+                                    {{ category.name }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentPage === 'article' && currentArticle" class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <h1>{{ currentArticle.title }}</h1>
+                            <div class="text-muted mb-3">
+                                <small>
+                                    <i class="fas fa-user"></i> {{ currentArticle.nickname }}
+                                    <i class="fas fa-calendar ms-2"></i> {{ formatDate(currentArticle.created_at) }}
+                                    <i class="fas fa-eye ms-2"></i> {{ currentArticle.view_count }}
+                                </small>
+                            </div>
+                            <div v-if="currentArticle.cover_image" class="mb-3">
+                                <img :src="currentArticle.cover_image" class="img-fluid" :alt="currentArticle.title">
+                            </div>
+                            <div class="article-content" v-html="currentArticle.content"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>相关文章</h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted">相关文章功能开发中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div v-if="currentPage === 'admin' && canManageArticles" class="row">
+                <div class="col-12">
+                    <h2>管理后台</h2>
+                    <div class="card">
+                        <div class="card-header">
+                            <ul class="nav nav-tabs card-header-tabs">
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: adminTab === 'articles' }" href="#" @click.prevent="adminTab = 'articles'">文章管理</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: adminTab === 'new' }" href="#" @click.prevent="adminTab = 'new'">发布文章</a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="card-body">
+                            <div v-if="adminTab === 'articles'">
+                                <div v-if="myArticles.length === 0" class="text-muted">你还没有发布过文章。</div>
+                                <div v-for="article in myArticles" :key="article.id" class="d-flex justify-content-between align-items-center p-3 border-bottom">
+                                    <div>
+                                        <h6>{{ article.title }}</h6>
+                                        <small class="text-muted">{{ formatDate(article.created_at) }} / {{ article.status }}</small>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-sm btn-primary" @click="editArticle(article)">编辑</button>
+                                        <button class="btn btn-sm btn-danger" @click="deleteArticle(article.id)">删除</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div v-if="adminTab === 'new'">
+                                <form @submit.prevent="publishArticle">
+                                    <div class="mb-3">
+                                        <label class="form-label">标题</label>
+                                        <input type="text" class="form-control" v-model="newArticle.title" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">摘要</label>
+                                        <textarea class="form-control" v-model="newArticle.summary" rows="3"></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">内容</label>
+                                        <textarea class="form-control" v-model="newArticle.content" rows="10" required></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">分类</label>
+                                        <select class="form-select" v-model="newArticle.category_id">
+                                            <option value="">选择分类</option>
+                                            <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">{{ newArticle.id ? '更新文章' : '发布文章' }}</button>
+                                    <button v-if="newArticle.id" type="button" class="btn btn-outline-secondary ms-2" @click="resetArticleForm()">取消编辑</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="loginModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">用户登录</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form @submit.prevent="login">
+                            <div class="mb-3">
+                                <label class="form-label">邮箱</label>
+                                <input type="email" class="form-control" v-model="loginForm.email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">密码</label>
+                                <input type="password" class="form-control" v-model="loginForm.password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">登录</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="registerModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">用户注册</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form @submit.prevent="register">
+                            <div class="mb-3">
+                                <label class="form-label">用户名</label>
+                                <input type="text" class="form-control" v-model="registerForm.username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">邮箱</label>
+                                <input type="email" class="form-control" v-model="registerForm.email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">密码</label>
+                                <input type="password" class="form-control" v-model="registerForm.password" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">昵称</label>
+                                <input type="text" class="form-control" v-model="registerForm.nickname">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">注册</button>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 登录模态框 -->
-    <div class="modal fade" id="loginModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">用户登录</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form @submit.prevent="login">
-                        <div class="mb-3">
-                            <label class="form-label">邮箱</label>
-                            <input type="email" class="form-control" v-model="loginForm.email" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">密码</label>
-                            <input type="password" class="form-control" v-model="loginForm.password" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">登录</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 注册模态框 -->
-    <div class="modal fade" id="registerModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">用户注册</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <form @submit.prevent="register">
-                        <div class="mb-3">
-                            <label class="form-label">用户名</label>
-                            <input type="text" class="form-control" v-model="registerForm.username" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">邮箱</label>
-                            <input type="email" class="form-control" v-model="registerForm.email" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">密码</label>
-                            <input type="password" class="form-control" v-model="registerForm.password" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">昵称</label>
-                            <input type="text" class="form-control" v-model="registerForm.nickname">
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">注册</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 引入JavaScript库 -->
-    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/app.js"></script>
-    </div>
-
-    <!-- 引入JavaScript库 -->
     <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/app.js"></script>

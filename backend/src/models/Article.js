@@ -2,13 +2,13 @@ const { db } = require('../config/database');
 
 class Article {
     static async create(articleData) {
-        const { title, content, summary, cover_image, author_id, category_id, status } = articleData;
+        const { title, content, summary, cover_image, author_id, category_id, status, is_featured = false } = articleData;
         return new Promise((resolve, reject) => {
             const stmt = db.prepare(`
-                INSERT INTO articles (title, content, summary, cover_image, author_id, category_id, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO articles (title, content, summary, cover_image, author_id, category_id, status, is_featured)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             `);
-            stmt.run([title, content, summary, cover_image, author_id, category_id, status], function(err) {
+            stmt.run([title, content, summary, cover_image, author_id, category_id, status, is_featured ? 1 : 0], function(err) {
                 if (err) {
                     reject(err);
                 } else {
@@ -76,14 +76,14 @@ class Article {
     }
 
     static async update(id, articleData) {
-        const { title, content, summary, cover_image, category_id, status } = articleData;
+        const { title, content, summary, cover_image, category_id, status, is_featured = false } = articleData;
         return new Promise((resolve, reject) => {
             db.run(
                 `UPDATE articles
                  SET title = ?, content = ?, summary = ?, cover_image = ?,
-                     category_id = ?, status = ?, updated_at = CURRENT_TIMESTAMP
+                     category_id = ?, status = ?, is_featured = ?, updated_at = CURRENT_TIMESTAMP
                  WHERE id = ?`,
-                [title, content, summary, cover_image, category_id, status, id],
+                [title, content, summary, cover_image, category_id, status, is_featured ? 1 : 0, id],
                 function(err) {
                     if (err) {
                         reject(err);
@@ -142,6 +142,26 @@ class Article {
             `;
             const searchTerm = `%${keyword}%`;
             db.all(query, [searchTerm, searchTerm, searchTerm, limit, offset], (err, rows) => {
+                if (err) {
+                    reject(err);
+                } else {
+                    resolve(rows);
+                }
+            });
+        });
+    }
+
+    static async findByAuthor(authorId) {
+        return new Promise((resolve, reject) => {
+            const query = `
+                SELECT a.*, u.username, u.nickname, c.name as category_name
+                FROM articles a
+                JOIN users u ON a.author_id = u.id
+                LEFT JOIN categories c ON a.category_id = c.id
+                WHERE a.author_id = ?
+                ORDER BY a.created_at DESC
+            `;
+            db.all(query, [authorId], (err, rows) => {
                 if (err) {
                     reject(err);
                 } else {

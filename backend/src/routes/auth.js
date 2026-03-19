@@ -2,7 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const Joi = require('joi');
 const User = require('../models/User');
-const { generateToken } = require('../middleware/auth');
+const { authenticateToken, generateToken } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -59,7 +59,8 @@ router.post('/register', async (req, res) => {
             username,
             email,
             password: hashedPassword,
-            nickname: nickname || username
+            nickname: nickname || username,
+            role: 'author'
         });
 
         // 生成token
@@ -73,6 +74,7 @@ router.post('/register', async (req, res) => {
                 username,
                 email,
                 nickname: nickname || username,
+                role: 'author',
                 token
             }
         });
@@ -84,6 +86,13 @@ router.post('/register', async (req, res) => {
             message: '服务器内部错误'
         });
     }
+});
+
+router.get('/me', authenticateToken, async (req, res) => {
+    res.json({
+        success: true,
+        data: req.user
+    });
 });
 
 // 用户登录

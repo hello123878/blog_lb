@@ -20,16 +20,16 @@ const initDatabase = () => {
 
     const schema = fs.readFileSync(schemaPath, 'utf8');
 
-    // 分割SQL语句并执行
-    const statements = schema.split(';').filter(stmt => stmt.trim());
+    db.exec('PRAGMA foreign_keys = ON;', (pragmaError) => {
+        if (pragmaError) {
+            console.error('启用外键约束失败:', pragmaError.message);
+        }
+    });
 
-    statements.forEach(statement => {
-        if (statement.trim() && !statement.trim().startsWith('--')) {
-            db.exec(statement, (err) => {
-                if (err) {
-                    console.error('执行SQL错误:', err.message);
-                }
-            });
+    // 直接执行完整schema，避免按分号拆分时跳过带注释的SQL块
+    db.exec(schema, (err) => {
+        if (err) {
+            console.error('执行数据库初始化脚本错误:', err.message);
         }
     });
 
