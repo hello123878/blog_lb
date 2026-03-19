@@ -1,57 +1,39 @@
-# 🚀 部署到GitHub指南
+# 🚀 部署到 Render 指南
 
-## 📦 快速部署步骤
+## 📦 推荐方案
 
-### 1. 本地准备
-项目已完成，包含：
-- ✅ 完整的Node.js后端
-- ✅ 响应式前端页面
-- ✅ SQLite数据库
-- ✅ 部署脚本
+本项目推荐使用 Render 的单个 Node Web Service 部署：
+- 后端 API 和前端页面由同一个 Express 服务提供
+- SQLite 数据库存放在 Render Persistent Disk 上
+- 部署完成后可直接通过公网域名访问完整博客
 
-### 2. 部署命令
-```bash
-# 添加所有文件
-git add .
+## 1. Render 部署准备
 
-# 提交更改
-git commit -m "🚀 科技博客系统 v1.0 - 完整版"
+仓库中已经包含：
+- `render.yaml`：Render Blueprint 配置
+- 同源 API 请求配置
+- Express 静态托管前端配置
+- 可配置的 SQLite 数据库路径
 
-# 推送到GitHub
-git push origin main
-```
+## 2. 在 Render 上部署
 
-### 3. 项目结构
-```
-hello123878/blog_lb/
-├── backend/          # Node.js后端
-├── frontend/         # 前端页面
-├── database/         # 数据库
-├── .gitignore        # Git忽略文件
-├── README.md         # 项目说明
-├── DEPLOYMENT.md     # 部署指南
-└── start.sh          # 启动脚本
-```
+1. 登录 Render
+2. 选择 `New +` -> `Blueprint`
+3. 连接 GitHub 仓库：`hello123878/blog_lb`
+4. Render 会读取仓库根目录的 `render.yaml`
+5. 确认创建 Web Service 和 Persistent Disk
+6. 点击部署
 
-### 4. 访问方式
-- **GitHub Pages**: 使用前端页面
-- **本地运行**: 使用Node.js后端
-- **静态部署**: 直接使用HTML页面
+## 3. 部署完成后
 
-### 5. 使用说明
-1. **克隆项目**:
-   ```bash
-   git clone https://github.com/hello123878/blog_lb.git
-   cd blog_lb
-   ```
+- Render 会分配一个公网地址，类似：
+  `https://blog-lb.onrender.com`
+- 直接访问这个地址即可打开博客首页
+- 登录默认管理员：
+  `admin@techblog.com / password`
 
-2. **启动服务**:
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
+## 4. 说明
 
-3. **访问应用**:
-   - 打开 `simple-blog.html` 即可使用
-   - 或访问 `http://localhost:3000/simple-blog.html`
+- `DB_PATH` 已配置为挂载磁盘内的 SQLite 文件
+- 如果你删除 Render 服务但保留磁盘，数据库数据仍可保留
+- 首次冷启动可能会稍慢，这是 Render 免费/低配实例的常见现象

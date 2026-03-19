@@ -94,6 +94,7 @@ python3 -m http.server 8080
 - **前端地址**: http://localhost:8080
 - **后端API**: http://localhost:3000
 - **健康检查**: http://localhost:3000/health
+- **线上部署**: 参考 [DEPLOYMENT.md](/Users/lb/tech-blog/DEPLOYMENT.md) 使用 Render 单服务部署
 
 ## 🔧 API接口文档
 

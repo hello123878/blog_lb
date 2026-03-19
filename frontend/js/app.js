@@ -1,4 +1,5 @@
 const { createApp } = Vue;
+const API_BASE = window.location.origin;
 
 const createEmptyArticle = () => ({
     id: null,
@@ -90,7 +91,7 @@ const app = createApp({
             }
 
             try {
-                const response = await fetch(`http://localhost:3000${url}`, {
+                const response = await fetch(`${API_BASE}${url}`, {
                     ...options,
                     headers
                 });

@@ -21,17 +21,11 @@ else
     exit 1
 fi
 
-# 启动前端开发服务器
-echo "🎨 启动前端服务..."
-cd ../frontend
-echo "📱 前端地址: http://localhost:8080"
-echo "   或者直接打开 frontend/index.html"
-
 echo ""
 echo "🎉 科技博客系统启动完成！"
 echo ""
 echo "📖 使用说明："
-echo "1. 打开浏览器访问: http://localhost:8080 或 frontend/index.html"
+echo "1. 打开浏览器访问: http://localhost:3000"
 echo "2. 注册新用户或使用默认管理员: admin@techblog.com / password"
 echo "3. 开始发布你的科技文章！"
 echo ""
@@ -39,6 +33,7 @@ echo "🔧 开发提示："
 echo "- 后端代码在 backend/ 目录"
 echo "- 前端代码在 frontend/ 目录"
 echo "- 数据库文件在 database/database.sqlite"
+echo "- 如需单独调试前端，也可以在 frontend/ 目录执行 python3 -m http.server 8080"
 echo ""
 echo "按 Ctrl+C 停止服务"
 
