@@ -94,5 +94,8 @@ INSERT OR IGNORE INTO users (username, email, password, nickname, role) VALUES
 ('admin', 'admin@techblog.com', '$2b$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '管理员', 'admin');
 
 -- 创建示例文章
-INSERT OR IGNORE INTO articles (title, content, summary, author_id, category_id, status, is_featured) VALUES
-('欢迎来到科技博客', '这是您的第一篇科技博客文章！您可以在这里分享最新的科技见解和技术心得。', '博客系统搭建完成，开始您的科技写作之旅吧！', 1, 2, 'published', 1);
+INSERT INTO articles (title, content, summary, author_id, category_id, status, is_featured)
+SELECT '欢迎来到科技博客', '这是您的第一篇科技博客文章！您可以在这里分享最新的科技见解和技术心得。', '博客系统搭建完成，开始您的科技写作之旅吧！', 1, 2, 'published', 1
+WHERE NOT EXISTS (
+    SELECT 1 FROM articles WHERE title = '欢迎来到科技博客' AND author_id = 1
+);
