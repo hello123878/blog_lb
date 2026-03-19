@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 科技博客 - 可靠版本</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .card { border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 0; }
+    </style>
+</head>
+<body>
+    <div class="hero text-center">
+        <div class="container">
+            <h1>🚀 科技博客系统</h1>
+            <p class="lead">基于Node.js + SQLite 的全栈博客平台</p>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8">
+                <h2>📰 最新文章</h2>
+                <div id="articles">
+                    <div class="text-center">
+                        <div class="spinner-border"></div>
+                        <p>正在加载...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>🔗 API测试</h5>
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary w-100 mb-2" onclick="testAPI()">测试连接</button>
+                        <button class="btn btn-success w-100 mb-2" onclick="loadArticles()">加载文章</button>
+                        <button class="btn btn-info w-100 mb-2" onclick="loadCategories()">加载分类</button>
+                        <div id="testResult"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-12">
+                <h3>📖 使用说明</h3>
+                <div class="alert alert-info">
+                    <strong>当前API地址：</strong> http://localhost:3000<br>
+                    <strong>可用接口：</strong>
+                    <ul>
+                        <li>GET /health - 健康检查 ✅</li>
+                        <li>GET /api/articles - 文章列表 ✅</li>
+                        <li>GET /api/categories - 分类列表 ✅</li>
+                        <li>POST /api/auth/register - 用户注册 ✅</li>
+                        <li>POST /api/auth/login - 用户登录 ✅</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+
+        // 测试API连接
+        async function testAPI() {
+            const resultDiv = document.getElementById('testResult');
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                resultDiv.innerHTML = `<div class="alert alert-success">✅ 服务器连接正常：${data.message}</div>`;
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger">❌ 连接失败：${error.message}</div>`;
+            }
+        }
+
+        // 加载文章
+        async function loadArticles() {
+            const articlesDiv = document.getElementById('articles');
+            try {
+                const response = await fetch(`${API_BASE}/api/articles`);
+                const data = await response.json();
+
+                if (data.success && data.data.length > 0) {
+                    let html = '';
+                    data.data.forEach(article => {
+                        html += `
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h5 class="card-title">${article.title}</h5>
+                                    <p class="card-text">${article.summary}</p>
+                                    <div class="d-flex justify-content-between">
+                                        <small class="text-muted">
+                                            作者：${article.nickname} | 分类：${article.category_name}
+                                        </small>
+                                        <small class="text-muted">
+                                            时间：${new Date(article.created_at).toLocaleDateString('zh-CN')}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    articlesDiv.innerHTML = html;
+                } else {
+                    articlesDiv.innerHTML = '<div class="alert alert-info">暂无文章</div>';
+                }
+            } catch (error) {
+                articlesDiv.innerHTML = `<div class="alert alert-danger">加载失败：${error.message}</div>`;
+            }
+        }
+
+        // 加载分类
+        async function loadCategories() {
+            const resultDiv = document.getElementById('testResult');
+            try {
+                const response = await fetch(`${API_BASE}/api/categories`);
+                const data = await response.json();
+
+                if (data.success) {
+                    let html = '<div class="alert alert-info"><strong>分类列表：</strong><br>';
+                    data.data.forEach(cat => {
+                        html += `<span class="badge bg-primary me-2">${cat.name}</span>`;
+                    });
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger">❌ 分类加载失败：${error.message}</div>`;
+            }
+        }
+
+        // 直接API调用测试
+        async function directAPITest() {
+            const endpoints = [
+                '/health',
+                '/api/articles',
+                '/api/categories'
+            ];
+
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.innerHTML = '';
+
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_BASE}${endpoint}`);
+                    const data = await response.json();
+                    resultDiv.innerHTML += `
+                        <div class="mb-2">
+                            <strong>${endpoint}:</strong> <span class="text-success">✅ ${data.success ? '正常' : '错误'}</span>
+                        </div>
+                    `;
+                } catch (error) {
+                    resultDiv.innerHTML += `
+                        <div class="mb-2">
+                            <strong>${endpoint}:</strong> <span class="text-danger">❌ ${error.message}</span>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // 页面加载时自动执行
+        window.addEventListener('load', function() {
+            testAPI();
+            loadArticles();
+            loadCategories();
+        });
+    </script>
+</body>
+</html>
